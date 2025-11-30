@@ -1,5 +1,7 @@
 import Pet from "../models/pet.js";
 
+
+
 function buildFilter(query) {
   const filter = {};
   if (query.species) filter.species = query.species;
@@ -15,41 +17,55 @@ export default {
   async list(req, res) {
     try {
       const filter = buildFilter(req.query);
-      const pets = await Pet.find(filter).sort({ createdAt: -1 }).limit(100).populate("owner", "name role city state");
+      const pets = await Pet.find(filter)
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .populate("owner", "name role city state");
       return res.json(pets);
     } catch (err) {
-      return res.status(500).json({ message: "Error listing pets", error: err.message });
+      return res
+        .status(500)
+        .json({ message: "Error listing pets", error: err.message });
     }
   },
 
   // GET /api/pets/:id
   async getById(req, res) {
     try {
-      const pet = await Pet.findById(req.params.id).populate("owner", "name email phone role");
+      const pet = await Pet.findById(req.params.id).populate(
+        "owner",
+        "name email phone role"
+      );
       if (!pet) return res.status(404).json({ message: "Pet not found" });
       return res.json(pet);
     } catch (err) {
-      return res.status(500).json({ message: "Error fetching pet", error: err.message });
+      return res
+        .status(500)
+        .json({ message: "Error fetching pet", error: err.message });
     }
   },
 
   // POST /api/pets
   async create(req, res) {
+    console.log("USER NO CREATE:", req.user);
     try {
-      const { id: uid, role } = req.user;
+      const uid = req.user._id;
+      const role = req.user.role.toLowerCase();
       if (!["donor", "ong", "admin"].includes(role)) {
         return res.status(403).json({ message: "Not allowed to create pets" });
       }
 
       const payload = {
         ...req.body,
-        owner: uid
+        owner: uid,
       };
 
       const pet = await Pet.create(payload);
       return res.status(201).json(pet);
     } catch (err) {
-      return res.status(500).json({ message: "Error creating pet", error: err.message });
+      return res
+        .status(500)
+        .json({ message: "Error creating pet", error: err.message });
     }
   },
 
@@ -68,7 +84,9 @@ export default {
       await pet.save();
       return res.json(pet);
     } catch (err) {
-      return res.status(500).json({ message: "Error updating pet", error: err.message });
+      return res
+        .status(500)
+        .json({ message: "Error updating pet", error: err.message });
     }
   },
 
@@ -86,7 +104,9 @@ export default {
       await pet.deleteOne();
       return res.json({ message: "Pet removed" });
     } catch (err) {
-      return res.status(500).json({ message: "Error removing pet", error: err.message });
+      return res
+        .status(500)
+        .json({ message: "Error removing pet", error: err.message });
     }
-  }
+  },
 };

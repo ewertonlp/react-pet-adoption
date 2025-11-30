@@ -35,7 +35,7 @@ const Header = () => {
           <nav>
             <ul className="flex lg:gap-16 md:gap-8 font-medium lg:text-lg ">
               <li className="text-[#514890]  hover:text-amber-400 transition duration-150">
-                <Link to="/adote">Adote</Link>
+               <Link to="/pets/pet-list">Adote</Link>
               </li>
               <li className="text-[#514890] hover:text-amber-400 ransition duration-150">
                 <Link to="/doador">Doador</Link>
